@@ -3,9 +3,419 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
+    <title>The Backlog</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Karla:ital,wght@0,300;0,400;0,500;1,300&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
     <script src="script.js" defer></script>
     <link rel="stylesheet" href="style.css" />
   </head>
-  <body></body>
+  <body>
+    <div id="app">
+      <!-- ── Header ── -->
+      <header>
+        <div class="logo">
+          <h1>THE BACKLOG</h1>
+          <span id="hdr-sub">Your media list</span>
+        </div>
+        <div class="lang-toggle">
+          <button class="lang-btn active" id="lang-en">EN</button>
+          <button class="lang-btn" id="lang-no">NO</button>
+        </div>
+      </header>
+
+      <!-- ── Statistics row — verdiene fylles av reduce() i script.js ── -->
+      <div id="stats">
+        <div class="stat">
+          <div class="stat-label" id="sl-tot">Total</div>
+          <div class="stat-value" id="sv-tot">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label" id="sl-film">Films</div>
+          <div class="stat-value blue" id="sv-film">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label" id="sl-serie">Series</div>
+          <div class="stat-value purple" id="sv-serie">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label" id="sl-spill">Games</div>
+          <div class="stat-value green" id="sv-spill">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label" id="sl-bok">Books</div>
+          <div class="stat-value orange" id="sv-bok">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label" id="sl-musikk">Music</div>
+          <div class="stat-value pink" id="sv-musikk">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label" id="sl-annet">Other</div>
+          <div class="stat-value grey" id="sv-annet">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label" id="sl-ferdig">Finished</div>
+          <div class="stat-value" id="sv-ferdig">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label" id="sl-owned">Owned</div>
+          <div class="stat-value" id="sv-owned">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label" id="sl-wish">Wishlist</div>
+          <div class="stat-value" id="sv-wish">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label" id="sl-snitt">Avg ★</div>
+          <div class="stat-value" id="sv-snitt">—</div>
+        </div>
+      </div>
+
+      <!-- ── Main tabs ── -->
+      <div class="main-tabs">
+        <button class="main-tab active" id="tab-backlog">
+          📋 <span id="tab-backlog-lbl">Backlog</span>
+        </button>
+        <button class="main-tab" id="tab-owned">
+          📦 <span id="tab-owned-lbl">Owned</span>
+        </button>
+        <button class="main-tab" id="tab-wish">
+          ⭐ <span id="tab-wish-lbl">Wishlist</span>
+        </button>
+      </div>
+
+      <div class="body-grid">
+        <!-- ══════════════════════════════════════════
+         FORM-PANEL
+         Felt vist/skjult per type av script.js:
+           fg-custom-type  : Kun Annet
+           fg-director     : Film, Serie, Annet
+           fg-forfatter    : Kun Bok
+           fg-artist       : Musikk, Annet
+           fg-developer    : Kun Spill
+           fg-seasons      : Kun Serie
+           fg-runtime      : Film, Serie
+           fg-platform     : Spill, Bok
+           fg-boklang      : Kun Bok
+           fg-owned-chk    : Film, Serie, Musikk, Annet
+           fg-extra        : Kun Annet (fritekst)
+           fg-date-finished: vises når en ferdig-status er aktiv
+           spill-only opts : Kun Spill (status-select)
+    ══════════════════════════════════════════ -->
+        <aside class="panel">
+          <div class="panel-title" id="form-title">NEW ENTRY</div>
+
+          <!-- Hvilken liste oppføringen tilhører -->
+          <label id="lbl-liste">List</label>
+          <select id="inp-liste">
+            <option value="backlog" id="opt-liste-backlog">📋 Backlog</option>
+            <option value="owned" id="opt-liste-owned">📦 Owned</option>
+            <option value="wishlist" id="opt-liste-wish">⭐ Wishlist</option>
+          </select>
+
+          <!-- Type selector -->
+          <label id="lbl-type">Type</label>
+          <div class="type-tabs">
+            <div class="type-tab active" data-type="film">
+              🎬 <span id="tt-film">Film</span>
+            </div>
+            <div class="type-tab" data-type="serie">
+              📺 <span id="tt-serie">Series</span>
+            </div>
+            <div class="type-tab" data-type="spill">
+              🎮 <span id="tt-spill">Game</span>
+            </div>
+            <div class="type-tab" data-type="bok">
+              📚 <span id="tt-bok">Book</span>
+            </div>
+            <div class="type-tab" data-type="musikk">
+              🎵 <span id="tt-musikk">Music</span>
+            </div>
+            <div class="type-tab" data-type="annet">
+              ✨ <span id="tt-annet">Other</span>
+            </div>
+          </div>
+
+          <!-- Egendefinert type-navn — kun Annet -->
+          <div class="field-group" id="fg-custom-type">
+            <label id="lbl-custom-type">What is it?</label>
+            <input
+              id="inp-custom-type"
+              type="text"
+              placeholder="e.g. Podcast, Comic, Board game…"
+            />
+          </div>
+
+          <!-- Tittel — alle typer -->
+          <label id="lbl-tittel">Title *</label>
+          <input id="inp-tittel" type="text" placeholder="Title of the work" />
+
+          <!-- Regissør — Film, Serie, Annet -->
+          <div class="field-group" id="fg-director">
+            <label id="lbl-director">Director</label>
+            <input id="inp-director" type="text" placeholder="First Last" />
+          </div>
+
+          <!-- Forfatter — kun Bok -->
+          <div class="field-group" id="fg-forfatter">
+            <label id="lbl-forfatter">Author</label>
+            <input id="inp-forfatter" type="text" placeholder="First Last" />
+          </div>
+
+          <!-- Forfatter(e) — kun Annet (separat fra Boks forfatter-felt) -->
+          <div class="field-group" id="fg-author-other">
+            <label id="lbl-author-other">Author(s)</label>
+            <input id="inp-author-other" type="text" placeholder="First Last" />
+          </div>
+
+          <!-- Artist / Band — Musikk, Annet -->
+          <div class="field-group" id="fg-artist">
+            <label id="lbl-artist">Artist / Band</label>
+            <input
+              id="inp-artist"
+              type="text"
+              placeholder="Artist or band name"
+            />
+          </div>
+
+          <!-- Utvikler — kun Spill -->
+          <div class="field-group" id="fg-developer">
+            <label id="lbl-developer">Developer</label>
+            <input
+              id="inp-developer"
+              type="text"
+              placeholder="Studio or developer name"
+            />
+          </div>
+
+          <!-- Antall sesonger — kun Serie -->
+          <div class="field-group" id="fg-seasons">
+            <label id="lbl-seasons">Seasons</label>
+            <input
+              id="inp-seasons"
+              type="number"
+              min="1"
+              max="99"
+              placeholder="e.g. 3"
+            />
+          </div>
+
+          <!-- Spilletid / episodelengde — Film og Serie -->
+          <div class="field-group" id="fg-runtime">
+            <label id="lbl-runtime">Runtime (min)</label>
+            <input
+              id="inp-runtime"
+              type="number"
+              min="1"
+              placeholder="e.g. 148"
+            />
+          </div>
+
+          <!-- Sjanger — alle typer -->
+          <label id="lbl-sjanger">Genre</label>
+          <input
+            id="inp-sjanger"
+            type="text"
+            placeholder="e.g. Sci-fi, Crime, RPG…"
+          />
+
+          <!-- År — alle typer -->
+          <label id="lbl-ar">Year</label>
+          <input
+            id="inp-ar"
+            type="number"
+            min="1800"
+            max="2099"
+            placeholder="Release year"
+          />
+
+          <!-- Platfrom multi-select chips — Spill og Bok -->
+          <div class="field-group" id="fg-platform">
+            <label id="lbl-platform">Platform / Format</label>
+            <div id="platform-chips" class="platform-chips"></div>
+          </div>
+
+          <!-- Bokspråk — kun Bok -->
+          <div class="field-group" id="fg-boklang">
+            <label id="lbl-boklang">Language (book)</label>
+            <select id="inp-boklang">
+              <option value="">— select —</option>
+              <option value="no">🇳🇴 Norwegian</option>
+              <option value="en">🇬🇧 English</option>
+              <option value="other" id="opt-lang-other">Other</option>
+            </select>
+          </div>
+
+          <!-- Fysisk eierskap — Film, Serie, Musikk, Annet
+           (Spill: bruk plattform-chips; Bok: plattform/format-feltet dekker dette) -->
+          <div class="field-group" id="fg-owned-chk">
+            <label class="chk-row" style="margin-top: 0.8rem">
+              <input type="checkbox" id="inp-owned" />
+              <span id="lbl-owned">Own physically?</span>
+            </label>
+          </div>
+
+          <!-- Ekstra fritekst — kun Annet -->
+          <div class="field-group" id="fg-extra">
+            <label id="lbl-extra">Extra info</label>
+            <input id="inp-extra" type="text" placeholder="Any other detail…" />
+          </div>
+
+          <!-- Status — alle typer, spill-alternativer vises/skjules av JS -->
+          <label id="lbl-status" style="margin-top: 0.8rem">Status *</label>
+          <select id="inp-status">
+            <option value="vil" id="opt-vil">
+              Want to watch / read / play
+            </option>
+            <option value="pagar" id="opt-pagar">In Progress</option>
+            <option value="ferdig" id="opt-ferdig">Finished</option>
+            <option value="replay" id="opt-replay">
+              Rewatch / play / read / listen
+            </option>
+            <!-- Kun Spill — skjult for alle andre typer via JS -->
+            <option value="ferdig-sc" id="opt-ferdig-sc" class="spill-only">
+              Finished – side content remaining
+            </option>
+            <option value="ferdig-ach" id="opt-ferdig-ach" class="spill-only">
+              Finished – achievements remaining
+            </option>
+          </select>
+
+          <!-- Dato ferdig — vises når en ferdig-status er valgt, via JS -->
+          <div class="field-group" id="fg-date-finished">
+            <label id="lbl-date-finished">Date finished</label>
+            <input id="inp-date-finished" type="date" />
+          </div>
+
+          <!-- Cover image — alle typer -->
+          <label id="lbl-cover">Cover image</label>
+          <div class="cover-upload-zone" id="cover-zone">
+            <input type="file" id="inp-cover" accept="image/*" />
+            <img
+              class="cover-preview"
+              id="cover-preview"
+              src=""
+              alt=""
+              style="display: none"
+            />
+            <div class="cover-placeholder">
+              <span>🖼</span>
+              <small id="cover-ph-txt">Click to upload</small>
+            </div>
+            <button type="button" class="cover-clear-btn" id="cover-clear">
+              ✕
+            </button>
+          </div>
+          <div id="storage-bar"></div>
+
+          <!-- Rating — alle typer -->
+          <label id="lbl-rating">Your rating</label>
+          <div class="stars">
+            <span class="star" data-v="1">★</span
+            ><span class="star" data-v="2">★</span>
+            <span class="star" data-v="3">★</span
+            ><span class="star" data-v="4">★</span>
+            <span class="star" data-v="5">★</span>
+          </div>
+
+          <!-- Notes — alle typer -->
+          <label id="lbl-note">Note</label>
+          <textarea
+            id="inp-note"
+            placeholder="Thoughts, recommendations, spoiler-free impressions…"
+          ></textarea>
+
+          <!-- Favoritt — alle typer -->
+          <label class="chk-row">
+            <input type="checkbox" id="inp-fav" />
+            <span id="lbl-fav">Mark as favourite ★</span>
+          </label>
+
+          <div class="btn-row">
+            <button class="btn btn-accent" id="btn-lagre">
+              ▶ <span id="btn-save-lbl">Save</span>
+            </button>
+            <button class="btn btn-ghost" id="btn-avbryt" style="display: none">
+              <span id="btn-cancel-lbl">Cancel</span>
+            </button>
+          </div>
+          <div class="danger-zone">
+            <button class="btn btn-red" id="btn-del-all">
+              ✕ <span id="btn-delall-lbl">Delete all</span>
+            </button>
+          </div>
+        </aside>
+
+        <!-- ── Main / card grid ── -->
+        <main class="content">
+          <div id="controls">
+            <input type="text" id="sok" placeholder="🔍 Search…" />
+            <select id="fil-type">
+              <option value="" id="fo-all">All types</option>
+              <option value="film" id="fo-film">🎬 Film</option>
+              <option value="serie" id="fo-serie">📺 Series</option>
+              <option value="spill" id="fo-spill">🎮 Game</option>
+              <option value="bok" id="fo-bok">📚 Book</option>
+              <option value="musikk" id="fo-musikk">🎵 Music</option>
+              <option value="annet" id="fo-annet">✨ Other</option>
+            </select>
+            <select id="fil-status">
+              <option value="" id="fs-all">All statuses</option>
+              <option value="vil" id="fs-vil">Want to watch/read/play</option>
+              <option value="pagar" id="fs-pagar">In Progress</option>
+              <option value="ferdig" id="fs-ferdig">Finished</option>
+              <option value="replay" id="fs-replay">
+                Rewatch / play / read / listen
+              </option>
+              <option value="ferdig-sc" id="fs-ferdig-sc">
+                Finished – side content
+              </option>
+              <option value="ferdig-ach" id="fs-ferdig-ach">
+                Finished – achievements
+              </option>
+            </select>
+            <select id="fil-fav">
+              <option value="" id="ff-all">All</option>
+              <option value="ja" id="ff-fav">Favourites only</option>
+            </select>
+            <select id="fil-owned">
+              <option value="" id="fo-owned-all">All</option>
+              <option value="ja" id="fo-owned-yes">Own physically</option>
+            </select>
+            <select id="fil-lang">
+              <option value="" id="fl-all">All languages</option>
+              <option value="no">🇳🇴 Norwegian</option>
+              <option value="en">🇬🇧 English</option>
+              <option value="other" id="fl-other">Other</option>
+            </select>
+            <select id="sorter">
+              <option value="dato-desc" id="so-new">Newest first</option>
+              <option value="dato-asc" id="so-old">Oldest first</option>
+              <option value="tittel-asc" id="so-az">Title A–Z</option>
+              <option value="tittel-desc" id="so-za">Title Z–A</option>
+              <option value="rating-desc" id="so-rat">Highest rating</option>
+              <option value="ar-desc" id="so-yr">Latest year</option>
+              <option value="finished-desc" id="so-fin">
+                Date finished (newest)
+              </option>
+              <option value="finished-asc" id="so-fin-asc">
+                Date finished (oldest)
+              </option>
+            </select>
+            <span class="ctrl-reset" id="btn-reset">Reset</span>
+          </div>
+
+          <div id="tab-banner"></div>
+
+          <div class="section-header">
+            <h2 id="grid-heading">BACKLOG</h2>
+            <span class="count-badge" id="antall-vist">0 shown</span>
+          </div>
+          <div id="media-grid"></div>
+        </main>
+      </div>
+    </div>
+  </body>
 </html>
